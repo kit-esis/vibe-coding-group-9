@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=<%= v %>">
 </head>
 <body>
   <header class="navbar">
@@ -154,7 +154,7 @@
     window.APP_CONFIG = <%- JSON.stringify(config) %>;
   </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/icons.js"></script>
-  <script src="/app.js"></script>
+  <script src="/icons.js?v=<%= v %>"></script>
+  <script src="/app.js?v=<%= v %>"></script>
 </body>
 </html>

@@ -122,9 +122,12 @@
     sh.classList.remove('hidden');
     sh.scrollTop = 0;
   }
-  function closeSheet() {
+  // keepPin = true: Suchergebnis-Pin bleibt (z. B. während einer Route dorthin)
+  function closeSheet(keepPin) {
     hide('sheet');
     state.sheetPoi = null;
+    if (state.sheetAddress && keepPin !== true) searchLayer.clearLayers();
+    state.sheetAddress = false;
   }
   $('#sheet-close').onclick = closeSheet;
 
@@ -159,6 +162,7 @@
   }
 
   function openPoiPopup(poi, pan = true) {
+    if (state.sheetAddress) { searchLayer.clearLayers(); state.sheetAddress = false; }
     state.sheetPoi = poi.id;
     openSheet(popupContent(poi));
     if (pan) map.panTo([poi.lat, poi.lng]);
@@ -354,12 +358,12 @@
     const pois = matchPois(q);
     let html = '<h3>Meine Orte</h3>';
     html += pois.length
-      ? pois.map((p) => `<button data-poi="${esc(p.id)}"><span class="fic" style="--c:${esc(catById(p.categoryId).color)}">${catIcon(catById(p.categoryId), 14)}</span>${esc(p.title)}</button>`).join('')
+      ? pois.map((p) => `<button type="button" data-poi="${esc(p.id)}"><span class="fic" style="--c:${esc(catById(p.categoryId).color)}">${catIcon(catById(p.categoryId), 14)}</span>${esc(p.title)}</button>`).join('')
       : '<div class="empty">Keine passenden Orte.</div>';
     html += '<h3>Adressen</h3>';
     if (lastAddressResults && lastAddressQuery === q) {
       html += lastAddressResults.length
-        ? lastAddressResults.map((r, i) => `<button data-addr="${i}"><span class="fic" style="--c:#475569">${ICON('pin', 14)}</span>${esc(r.label)}</button>`).join('')
+        ? lastAddressResults.map((r, i) => `<button type="button" data-addr="${i}"><span class="fic" style="--c:#475569">${ICON('pin', 14)}</span>${esc(r.label)}</button>`).join('')
         : '<div class="empty">Keine Adressen gefunden.</div>';
     } else {
       html += '<div class="empty">Enter drücken oder 🔍 tippen, um Adressen zu suchen.</div>';
@@ -427,10 +431,11 @@
     };
     L.marker([r.lat, r.lng], {
       icon: L.divIcon({ className: '', html: `<div class="poi-marker address" style="background:#334155">${ICON('pin', 16)}</div>`, iconSize: [34, 34], iconAnchor: [17, 41] }),
-    }).on('click', () => openSheet(content())).addTo(searchLayer);
+    }).on('click', () => { openSheet(content()); state.sheetAddress = true; }).addTo(searchLayer);
     map.flyTo([r.lat, r.lng], 17, { duration: 0.6 });
     state.sheetPoi = null;
     openSheet(content());
+    state.sheetAddress = true;
   }
 
   // ---------- Aufgabe 5: Routenplanung ----------
@@ -470,7 +475,7 @@
   });
 
   function routeTo(target) {
-    closeSheet();
+    closeSheet(true);
     renderMarkers();
     state.active = { type: 'poi', target };
     refreshActive();
@@ -479,6 +484,7 @@
   function clearActive() {
     state.active = null;
     routeLayer.clearLayers();
+    searchLayer.clearLayers(); // Pin aus der Adresssuche verschwindet mit der Route
     hide('route-panel');
   }
   $('#route-close').onclick = clearActive;
