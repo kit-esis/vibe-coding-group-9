@@ -11,7 +11,9 @@
     bike: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
     car: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   };
-  const MODE_LABEL = { foot: '🚶 Zu Fuß', bike: '🚲 Fahrrad', car: '🚗 Auto' };
+  const MODE_LABEL = { foot: 'zu Fuß', bike: 'mit dem Fahrrad', car: 'mit dem Auto' };
+  const MODE_SHORT = { foot: 'Zu Fuß', bike: 'Fahrrad', car: 'Auto' };
+  const catIcon = (c, size = 18) => ICON(CAT_ICON[c.id] || 'pin', size);
 
   // ---------- Zustand ----------
   const state = {
@@ -102,9 +104,9 @@
     const selected = (state.tourEdit && state.tourEdit.stops.includes(poi.id)) || state.sheetPoi === poi.id ? ' selected' : '';
     return L.divIcon({
       className: '',
-      html: `<div class="poi-marker${selected}" style="background:${esc(c.color)}"><span>${esc(c.icon)}</span></div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 39],
+      html: `<div class="poi-marker${selected}" style="--c:${esc(c.color)};background:${esc(c.color)}">${catIcon(c, 16)}</div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 41],
       popupAnchor: [0, -36],
     });
   }
@@ -131,7 +133,7 @@
     const node = el(`
       <article class="detail">
         <div class="detail-head" style="--c:${esc(c.color)}">
-          <span class="detail-icon">${esc(c.icon)}</span>
+          <span class="detail-icon">${catIcon(c, 26)}</span>
           <div>
             <div class="cat">${esc(c.name)}</div>
             <h3>${esc(poi.title)}</h3>
@@ -143,10 +145,10 @@
           ${poi.author ? `<div><dt>Eingetragen von</dt><dd>${esc(poi.author)}</dd></div>` : ''}
         </dl>
         <div class="detail-actions">
-          <button class="btn primary" data-act="route">➜ Route hierher</button>
-          <button class="btn story-btn" data-act="story">📖 Geschichte erzählen</button>
-          <button class="btn" data-act="edit">Bearbeiten</button>
-          <button class="btn ghost-danger" data-act="delete">Löschen</button>
+          <button class="btn primary" data-act="route">${ICON('navigate', 18)}Route hierher</button>
+          <button class="btn story-btn" data-act="story">${ICON('sparkles', 18)}Geschichte erzählen</button>
+          <button class="btn" data-act="edit">${ICON('edit', 17)}Bearbeiten</button>
+          <button class="btn ghost-danger" data-act="delete">${ICON('trash', 17)}Löschen</button>
         </div>
       </article>`);
     node.querySelector('[data-act=route]').onclick = () => routeTo({ lat: poi.lat, lng: poi.lng, name: poi.title });
@@ -218,7 +220,7 @@
 
   function fillCategorySelect(selected) {
     $('#poi-category').innerHTML = state.categories
-      .map((c) => `<option value="${esc(c.id)}"${c.id === selected ? ' selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`)
+      .map((c) => `<option value="${esc(c.id)}"${c.id === selected ? ' selected' : ''}>${esc(c.name)}</option>`)
       .join('');
   }
 
@@ -294,7 +296,7 @@
     $('#filter-list').innerHTML = state.categories.map((c) => {
       const n = state.pois.filter((p) => p.categoryId === c.id).length;
       return `<label><input type="checkbox" value="${esc(c.id)}" ${state.hiddenCats.has(c.id) ? '' : 'checked'}>
-        <span class="swatch" style="background:${esc(c.color)}"></span>${esc(c.icon)} ${esc(c.name)} <span class="muted">(${n})</span></label>`;
+        <span class="fic" style="--c:${esc(c.color)}">${catIcon(c, 15)}</span>${esc(c.name)} <span class="muted">(${n})</span></label>`;
     }).join('');
   }
   $('#filter-list').addEventListener('change', (e) => {
@@ -317,7 +319,7 @@
     $('#poi-list').innerHTML = list.length
       ? list.map((p) => {
         const c = catById(p.categoryId);
-        return `<li><button data-id="${esc(p.id)}"><span class="ic" style="--c:${esc(c.color)}">${esc(c.icon)}</span><span>
+        return `<li><button data-id="${esc(p.id)}"><span class="ic" style="--c:${esc(c.color)}">${catIcon(c, 18)}</span><span>
           <div class="t">${esc(p.title)}</div>
           <div class="s" style="color:${esc(c.color)}">${esc(c.name)}</div>
           ${p.address ? `<div class="s">${esc(p.address)}</div>` : ''}</span></button></li>`;
@@ -352,12 +354,12 @@
     const pois = matchPois(q);
     let html = '<h3>Meine Orte</h3>';
     html += pois.length
-      ? pois.map((p) => `<button data-poi="${esc(p.id)}">${esc(catById(p.categoryId).icon)} ${esc(p.title)}</button>`).join('')
+      ? pois.map((p) => `<button data-poi="${esc(p.id)}"><span class="fic" style="--c:${esc(catById(p.categoryId).color)}">${catIcon(catById(p.categoryId), 14)}</span>${esc(p.title)}</button>`).join('')
       : '<div class="empty">Keine passenden Orte.</div>';
     html += '<h3>Adressen</h3>';
     if (lastAddressResults && lastAddressQuery === q) {
       html += lastAddressResults.length
-        ? lastAddressResults.map((r, i) => `<button data-addr="${i}">📍 ${esc(r.label)}</button>`).join('')
+        ? lastAddressResults.map((r, i) => `<button data-addr="${i}"><span class="fic" style="--c:#475569">${ICON('pin', 14)}</span>${esc(r.label)}</button>`).join('')
         : '<div class="empty">Keine Adressen gefunden.</div>';
     } else {
       html += '<div class="empty">Enter drücken oder 🔍 tippen, um Adressen zu suchen.</div>';
@@ -416,15 +418,15 @@
     searchLayer.clearLayers();
     const content = () => {
       const node = el(`<article class="detail">
-        <div class="detail-head" style="--c:#475569"><span class="detail-icon">📍</span>
+        <div class="detail-head" style="--c:#475569"><span class="detail-icon">${ICON('pin', 26)}</span>
           <div><div class="cat">Adresse</div><h3>${esc(r.name)}</h3></div></div>
         <p class="desc">${esc(r.label)}</p>
-        <div class="detail-actions"><button class="btn primary">➜ Route hierher</button></div></article>`);
+        <div class="detail-actions"><button class="btn primary">${ICON('navigate', 18)}Route hierher</button></div></article>`);
       node.querySelector('button').onclick = () => routeTo({ lat: r.lat, lng: r.lng, name: r.name });
       return node;
     };
     L.marker([r.lat, r.lng], {
-      icon: L.divIcon({ className: '', html: '<div class="address-marker">📍</div>', iconSize: [28, 28], iconAnchor: [14, 28] }),
+      icon: L.divIcon({ className: '', html: `<div class="poi-marker address" style="background:#334155">${ICON('pin', 16)}</div>`, iconSize: [34, 34], iconAnchor: [17, 41] }),
     }).on('click', () => openSheet(content())).addTo(searchLayer);
     map.flyTo([r.lat, r.lng], 17, { duration: 0.6 });
     state.sheetPoi = null;
@@ -524,7 +526,7 @@
       line.bringToBack();
       map.fitBounds(line.getBounds(), { padding: [40, 40] });
       const extra = a.type === 'tour'
-        ? `<div class="muted">${a.tour.poiIds.length} Stationen · empfohlen: ${MODE_LABEL[a.tour.mode]}</div>`
+        ? `<div class="muted">${a.tour.poiIds.length} Stationen · empfohlen: ${MODE_SHORT[a.tour.mode]}</div>`
         : '';
       info.innerHTML = `<strong>${fmtDist(r.distance)}</strong> · ca. <strong>${fmtDur(r.duration)}</strong> ${MODE_LABEL[state.mode]}${extra}`;
     } catch (err) {
@@ -539,7 +541,7 @@
         <li data-id="${esc(t.id)}">
           <div class="info" data-act="show">
             <div class="t">${esc(t.name)}</div>
-            <div class="s">${MODE_LABEL[t.mode]} · ${t.poiIds.length} Orte</div>
+            <div class="s">${MODE_SHORT[t.mode]} · ${t.poiIds.length} Orte</div>
           </div>
           <button class="icon-btn" data-act="edit" title="Bearbeiten">✏️</button>
           <button class="icon-btn" data-act="delete" title="Löschen">🗑️</button>
@@ -660,7 +662,9 @@
     const ready = story.text.trim().length > 0 && !story.controller;
     const a = story.audio;
     $('#tts-play').disabled = !ready || story.loadingAudio || (a && !a.paused);
-    $('#tts-play').textContent = story.loadingAudio ? '⏳ Stimme lädt …' : (a && a.currentTime > 0 && a.paused ? '▶ Weiter' : '🔊 Vorlesen');
+    $('#tts-play').innerHTML = story.loadingAudio
+      ? `${ICON('loader', 18)}Stimme lädt …`
+      : (a && a.currentTime > 0 && a.paused ? `${ICON('play', 18)}Weiter` : `${ICON('speaker', 18)}Vorlesen`);
     $('#tts-pause').disabled = !a || a.paused;
     $('#tts-stop').disabled = !a || (a.paused && a.currentTime === 0);
   }
