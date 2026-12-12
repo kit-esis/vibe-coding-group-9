@@ -75,14 +75,24 @@ async function streamStory(poi, category, onText, signal) {
   if (!key) {
     throw new KiError('Die KI-Reiseführerin ist noch nicht eingerichtet: Der API-Key fehlt auf dem Server.', 503);
   }
+  const send = (model) => fetch(`${KI_URL}/chat/completions`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, stream: true, messages: buildMessages(poi, category) }),
+    signal,
+  });
+
   let upstream;
   try {
-    upstream = await fetch(`${KI_URL}/chat/completions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: KI_MODEL, stream: true, temperature: 0.8, messages: buildMessages(poi, category) }),
-      signal,
-    });
+    upstream = await send(KI_MODEL);
+    // Kennt die Toolbox den Modellnamen nicht, das passende GLM-Modell aus der Modellliste nehmen
+    if (upstream.status === 400 || upstream.status === 404) {
+      const alt = await findModel(key, signal);
+      if (alt && alt !== KI_MODEL) {
+        console.warn(`Modell „${KI_MODEL}“ abgelehnt, nutze „${alt}“`);
+        upstream = await send(alt);
+      }
+    }
   } catch (err) {
     if (signal && signal.aborted) return;
     throw new KiError('Die KI-Toolbox ist gerade nicht erreichbar. Bitte später erneut versuchen.');
@@ -91,7 +101,9 @@ async function streamStory(poi, category, onText, signal) {
     throw new KiError('Der API-Key wurde von der KI-Toolbox abgelehnt. Bitte den Key im GitHub-Secret prüfen.');
   }
   if (!upstream.ok || !upstream.body) {
-    throw new KiError(`Die KI-Toolbox hat mit einem Fehler geantwortet (${upstream.status}). Bitte später erneut versuchen.`);
+    const detail = (await upstream.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+    console.error(`KI-Toolbox ${upstream.status}: ${detail}`);
+    throw new KiError(`Die KI-Toolbox hat mit einem Fehler geantwortet (${upstream.status}${detail ? `: ${detail}` : ''}).`);
   }
 
   const filter = thinkFilter();
@@ -118,6 +130,27 @@ async function streamStory(poi, category, onText, signal) {
   if (pending) handleLine(pending);
   const rest = filter('', true);
   if (rest) onText(rest);
+}
+
+// Sucht in der Modellliste der Toolbox ein GLM-Modell (falls der feste Name nicht passt)
+let cachedModel = null;
+async function findModel(key, signal) {
+  if (cachedModel) return cachedModel;
+  try {
+    const res = await fetch(`${KI_URL}/models`, { headers: { Authorization: `Bearer ${key}` }, signal });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const ids = (Array.isArray(json) ? json : json.data || []).map((m) => m.id || m.name).filter(Boolean);
+    console.log('Verfügbare KI-Modelle:', ids.join(', '));
+    const want = KI_MODEL.toLowerCase().replace(/^kit\./, '');
+    cachedModel = ids.find((id) => id.toLowerCase() === KI_MODEL.toLowerCase())
+      || ids.find((id) => id.toLowerCase().includes(want))
+      || ids.find((id) => /glm/i.test(id))
+      || null;
+    return cachedModel;
+  } catch (e) {
+    return null;
+  }
 }
 
 module.exports = { streamStory, KiError };
