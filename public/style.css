@@ -98,6 +98,7 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .layout { position: relative; height: calc(100% - var(--nav-h)); display: flex; }
 #map { flex: 1; height: 100%; background: #f2efe9; }
 .leaflet-container { font-family: inherit; }
+.leaflet-tile-pane { filter: saturate(.8) contrast(.97); } /* Karte etwas ruhiger, damit die Marker hervorstechen */
 .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 12px !important; overflow: hidden; }
 .leaflet-bar a { width: 38px !important; height: 38px !important; line-height: 38px !important; color: var(--ink) !important; }
 .leaflet-control-attribution { font-size: 10px; }
