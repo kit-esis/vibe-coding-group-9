@@ -11,8 +11,13 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Versionsnummer an CSS/JS hängen, damit Browser nach jedem Deployment die neuen Dateien laden
+const ASSET_VERSION = (process.env.BUILD_VERSION && process.env.BUILD_VERSION !== 'unknown'
+  ? process.env.BUILD_VERSION : String(Date.now())).slice(0, 12);
+
 app.get('/', (req, res) => {
-  res.render('index', { config });
+  res.setHeader('Cache-Control', 'no-cache');
+  res.render('index', { config, v: ASSET_VERSION });
 });
 
 // Hilfsfunktion: Fehler als verständliche JSON-Antwort zurückgeben
