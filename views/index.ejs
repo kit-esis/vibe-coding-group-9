@@ -1,7 +1,144 @@
-<!doctype html>
-<html>
-<head><title><%= title %></title></head>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meine StadtApp · <%= config.cityName %></title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
 <body>
-  <h1><%= message %></h1>
+  <header class="navbar">
+    <div class="brand"><span class="logo" aria-hidden="true">✦</span><span class="brand-text"><span class="kicker">Meine Stadt</span><span class="city"><%= config.cityName %></span></span></div>
+
+    <form class="search" id="search-form" autocomplete="off" role="search">
+      <input id="search-input" type="search" placeholder="Orte & Adressen suchen …" aria-label="Suche">
+      <button type="submit" class="icon-btn" title="Suchen">🔍</button>
+      <div id="search-results" class="search-results hidden"></div>
+    </form>
+
+    <nav class="actions">
+      <button id="btn-new-poi" class="btn primary">＋ Neuer POI</button>
+      <button id="btn-list" class="btn" title="Liste">☰<span class="lbl"> Liste</span></button>
+      <button id="btn-filter" class="btn" title="Filter">⚑<span class="lbl"> Filter</span></button>
+      <button id="btn-tours" class="btn" title="Touren">🧭<span class="lbl"> Touren</span></button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside id="sidebar" class="sidebar hidden" aria-label="Liste aller Orte">
+      <div class="panel-head">
+        <h2>Meine Orte <span id="poi-count" class="muted"></span></h2>
+        <button class="icon-btn" data-close="sidebar" title="Schließen">✕</button>
+      </div>
+      <ul id="poi-list" class="poi-list"></ul>
+    </aside>
+
+    <div id="map"></div>
+
+    <div id="filter-panel" class="floating-panel hidden">
+      <div class="panel-head">
+        <h2>Kategorien</h2>
+        <button class="icon-btn" data-close="filter-panel" title="Schließen">✕</button>
+      </div>
+      <div id="filter-list"></div>
+      <div class="row">
+        <button id="filter-all" class="btn small">Alle</button>
+        <button id="filter-none" class="btn small">Keine</button>
+      </div>
+    </div>
+
+    <div id="route-panel" class="floating-panel bottom hidden">
+      <div class="panel-head">
+        <h2 id="route-title">Route</h2>
+        <button class="icon-btn" id="route-close" title="Route ausblenden">✕</button>
+      </div>
+      <div class="mode-switch" id="route-modes">
+        <button data-mode="foot" class="active">🚶 Zu Fuß</button>
+        <button data-mode="bike">🚲 Fahrrad</button>
+        <button data-mode="car">🚗 Auto</button>
+      </div>
+      <div id="route-info" class="route-info"></div>
+    </div>
+
+    <section id="sheet" class="sheet hidden" aria-live="polite">
+      <div class="grab" aria-hidden="true"></div>
+      <button class="icon-btn sheet-close" id="sheet-close" title="Schließen">✕</button>
+      <div id="sheet-body"></div>
+    </section>
+
+    <div id="hint" class="hint hidden"></div>
+  </main>
+
+  <!-- Formular für POIs -->
+  <div id="poi-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <form id="poi-form" class="modal-box">
+      <h2 id="poi-form-title">Neuer POI</h2>
+      <label>Titel *<input name="title" required maxlength="120"></label>
+      <label>Kategorie<select name="categoryId" id="poi-category"></select></label>
+      <label>Beschreibung<textarea name="description" rows="3"></textarea></label>
+      <label>Adresse<input name="address" maxlength="300" placeholder="wird automatisch ermittelt …"></label>
+      <label>Autor:in<input name="author" maxlength="80"></label>
+      <p id="poi-form-error" class="error"></p>
+      <div class="row end">
+        <button type="button" class="btn" data-close="poi-modal">Abbrechen</button>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Sicherheitsabfrage -->
+  <div id="confirm-modal" class="modal hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-box small">
+      <p id="confirm-text"></p>
+      <div class="row end">
+        <button class="btn" id="confirm-no">Abbrechen</button>
+        <button class="btn danger" id="confirm-yes">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touren -->
+  <div id="tours-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="panel-head">
+        <h2>Touren</h2>
+        <button class="icon-btn" data-close="tours-modal" title="Schließen">✕</button>
+      </div>
+      <ul id="tour-list" class="tour-list"></ul>
+      <button id="btn-new-tour" class="btn primary wide">＋ Neue Tour erstellen</button>
+    </div>
+  </div>
+
+  <!-- Tour-Editor (schwebt über der Karte, damit man POIs anklicken kann) -->
+  <div id="tour-editor" class="floating-panel editor hidden">
+    <form id="tour-form">
+      <div class="panel-head">
+        <h2 id="tour-form-title">Neue Tour</h2>
+        <button type="button" class="icon-btn" id="tour-cancel" title="Abbrechen">✕</button>
+      </div>
+      <label>Name *<input name="name" required maxlength="120"></label>
+      <label>Empfohlene Fortbewegung
+        <select name="mode">
+          <option value="foot">🚶 Zu Fuß</option>
+          <option value="bike">🚲 Fahrrad</option>
+          <option value="car">🚗 Auto</option>
+        </select>
+      </label>
+      <p class="muted">Orte auf der Karte anklicken, um sie hinzuzufügen.</p>
+      <ol id="tour-stops" class="tour-stops"></ol>
+      <p id="tour-form-error" class="error"></p>
+      <button type="submit" class="btn primary wide">Tour speichern</button>
+    </form>
+  </div>
+
+  <script>
+    window.APP_CONFIG = <%- JSON.stringify(config) %>;
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
