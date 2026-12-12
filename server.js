@@ -2,6 +2,8 @@ const express = require('express');
 const path = require('path');
 const config = require('./config');
 const store = require('./store');
+const ki = require('./ki');
+const tts = require('./tts');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -48,6 +50,53 @@ app.put('/api/tours/:id', handle((req, res) => {
 app.delete('/api/tours/:id', handle((req, res) => (
   store.deleteTour(req.params.id) ? res.status(204).end() : notFound(res)
 )));
+
+// ---------- Aufgabe 7: KI-Reiseführer:in (Streaming) ----------
+app.post('/api/pois/:id/story', async (req, res) => {
+  const poi = store.listPois().find((p) => p.id === req.params.id);
+  if (!poi) return notFound(res);
+  const category = store.categories().find((c) => c.id === poi.categoryId);
+  const abort = new AbortController();
+  res.on('close', () => abort.abort()); // Fenster geschlossen → Anfrage an die KI abbrechen
+  let started = false;
+  try {
+    await ki.streamStory(poi, category, (text) => {
+      if (!started) {
+        started = true;
+        res.status(200);
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('X-Accel-Buffering', 'no');
+      }
+      res.write(text);
+    }, abort.signal);
+    if (!started) {
+      if (res.writableEnded || abort.signal.aborted) return;
+      return res.status(502).json({ error: 'Die KI hat keine Geschichte geliefert. Bitte erneut versuchen.' });
+    }
+    res.end();
+  } catch (err) {
+    if (started) {
+      res.end('\n\n(Die Geschichte wurde leider unterbrochen.)');
+    } else {
+      if (!(err instanceof ki.KiError)) console.error(err);
+      res.status(err.status || 502).json({ error: err instanceof ki.KiError ? err.message : 'Die Geschichte konnte nicht erzeugt werden.' });
+    }
+  }
+});
+
+// ---------- Aufgabe 8: Sprachausgabe ----------
+app.post('/api/tts', async (req, res) => {
+  try {
+    const wav = await tts.speak((req.body || {}).text);
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(wav);
+  } catch (err) {
+    if (!(err instanceof tts.TtsError)) console.error(err);
+    res.status(err.status || 500).json({ error: err instanceof tts.TtsError ? err.message : 'Die Sprachausgabe ist fehlgeschlagen.' });
+  }
+});
 
 // Port 3000 wie im Starter-Projekt (docker-compose leitet ihn nach außen weiter)
 if (require.main === module) {

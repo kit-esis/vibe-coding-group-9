@@ -70,6 +70,21 @@
       <div id="sheet-body"></div>
     </section>
 
+    <section id="story-panel" class="story hidden" aria-live="polite">
+      <div class="story-head">
+        <span class="story-badge" aria-hidden="true">✨</span>
+        <div class="story-titles"><div class="kicker">KI-Reiseführerin erzählt</div><h2 id="story-title"></h2></div>
+        <button class="icon-btn" id="story-close" title="Schließen">✕</button>
+      </div>
+      <div id="story-text" class="story-text"></div>
+      <p id="story-error" class="error"></p>
+      <div class="story-actions">
+        <button class="btn primary" id="tts-play" disabled>🔊 Vorlesen</button>
+        <button class="btn" id="tts-pause" disabled>⏸ Pause</button>
+        <button class="btn" id="tts-stop" disabled>⏹ Stopp</button>
+      </div>
+    </section>
+
     <div id="hint" class="hint hidden"></div>
   </main>
 
