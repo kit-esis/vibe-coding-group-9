@@ -64,6 +64,7 @@ jobs:
           API_KEY: ${{ secrets.PORTAINER_API_KEY }}
           STACK_ID: ${{ secrets.PORTAINER_STACK_ID }}
           ENDPOINT_ID: ${{ secrets.PORTAINER_ENDPOINT_ID }}
+          KI_API_KEY: ${{ secrets.KI_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -73,9 +74,15 @@ jobs:
             -o stack.json \
             || { cat stack.json; exit 1; }
 
+          # KI_API_KEY aus dem GitHub-Secret in die Umgebungsvariablen des Stacks übernehmen (Aufgabe 7)
+          ENV_JSON="$(jq --arg key "${KI_API_KEY:-}" '
+            (.Env // []) | map(select(.name != "KI_API_KEY"))
+            + (if $key != "" then [{name: "KI_API_KEY", value: $key}] else [] end)
+          ' stack.json)"
+
           jq -n \
             --rawfile file docker-compose.yml \
-            --argjson env "$(jq '.Env // []' stack.json)" \
+            --argjson env "$ENV_JSON" \
             '{
               env: $env,
               prune: false,

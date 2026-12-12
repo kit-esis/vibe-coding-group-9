@@ -24,3 +24,7 @@ npm install
 npm start      # http://localhost:3000
 ```
 Hinweis: Die Standortabfrage für Routen funktioniert im Browser nur über HTTPS oder auf localhost.
+
+## Optionale Aufgaben 7 & 8
+- **KI-Reiseführer:in:** Button „Geschichte erzählen“ im Infofenster eines Orts. Der Server fragt die KIT-KI-Toolbox (`https://ki-toolbox.scc.kit.edu/api`, Modell `kit.glm-5.3`) und streamt die Geschichte Wort für Wort in ein Fenster unten rechts (`ki.js`). Der API-Key kommt aus dem GitHub-Secret `KI_API_KEY` und wird beim Deployment als Umgebungsvariable gesetzt; er bleibt auf dem Server.
+- **Sprachausgabe:** Vorlesen, Pause und Stopp im Geschichten-Fenster. Der Server erzeugt die Sprache mit `sherpa-onnx-node` und der deutschen Piper-Stimme „Thorsten“ (`tts.js`). Das Modell wird beim Bauen des Docker-Images heruntergeladen; die Audiodaten entstehen nur im Arbeitsspeicher und werden nicht gespeichert.

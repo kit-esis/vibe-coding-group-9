@@ -3,6 +3,9 @@ services:
     build: .
     ports:
       - "${PORT:-3000}:3000"
+    environment:
+      # wird beim Deployment aus dem GitHub-Secret KI_API_KEY gesetzt (Aufgabe 7)
+      KI_API_KEY: "${KI_API_KEY:-}"
     volumes:
       - data:/app/data
 

@@ -144,6 +144,7 @@
         </dl>
         <div class="detail-actions">
           <button class="btn primary" data-act="route">➜ Route hierher</button>
+          <button class="btn story-btn" data-act="story">📖 Geschichte erzählen</button>
           <button class="btn" data-act="edit">Bearbeiten</button>
           <button class="btn ghost-danger" data-act="delete">Löschen</button>
         </div>
@@ -151,6 +152,7 @@
     node.querySelector('[data-act=route]').onclick = () => routeTo({ lat: poi.lat, lng: poi.lng, name: poi.title });
     node.querySelector('[data-act=edit]').onclick = () => { closeSheet(); openPoiForm(poi); };
     node.querySelector('[data-act=delete]').onclick = () => deletePoi(poi);
+    node.querySelector('[data-act=story]').onclick = () => tellStory(poi);
     return node;
   }
 
@@ -650,6 +652,118 @@
       $('#tour-form-error').textContent = err.message;
     }
   });
+
+  // ---------- Aufgabe 7: KI-Reiseführer:in ----------
+  const story = { controller: null, text: '', audio: null, audioUrl: null, loadingAudio: false };
+
+  function setStoryButtons() {
+    const ready = story.text.trim().length > 0 && !story.controller;
+    const a = story.audio;
+    $('#tts-play').disabled = !ready || story.loadingAudio || (a && !a.paused);
+    $('#tts-play').textContent = story.loadingAudio ? '⏳ Stimme lädt …' : (a && a.currentTime > 0 && a.paused ? '▶ Weiter' : '🔊 Vorlesen');
+    $('#tts-pause').disabled = !a || a.paused;
+    $('#tts-stop').disabled = !a || (a.paused && a.currentTime === 0);
+  }
+
+  function resetAudio() {
+    if (story.audio) { story.audio.pause(); story.audio = null; }
+    if (story.audioUrl) { URL.revokeObjectURL(story.audioUrl); story.audioUrl = null; }
+    story.loadingAudio = false;
+  }
+
+  function closeStory() {
+    if (story.controller) story.controller.abort();
+    story.controller = null;
+    resetAudio();
+    hide('story-panel');
+  }
+  $('#story-close').onclick = closeStory;
+
+  async function tellStory(poi) {
+    closeStory();
+    closeSheet();
+    renderMarkers();
+    story.text = '';
+    $('#story-title').textContent = poi.title;
+    $('#story-error').textContent = '';
+    const box = $('#story-text');
+    box.textContent = '';
+    box.classList.add('typing');
+    show('story-panel');
+    setStoryButtons();
+    const controller = new AbortController();
+    story.controller = controller;
+    try {
+      const res = await fetch(`/api/pois/${encodeURIComponent(poi.id)}/story`, { method: 'POST', signal: controller.signal });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Fehler ${res.status}`);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        story.text += decoder.decode(value, { stream: true });
+        box.textContent = story.text.replace(/^\s+/, '');
+        box.scrollTop = box.scrollHeight;
+      }
+      story.text += decoder.decode();
+      box.textContent = story.text.trim();
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      $('#story-error').textContent = err.message === 'Failed to fetch'
+        ? 'Keine Verbindung zum Server. Bitte später erneut versuchen.'
+        : err.message;
+    } finally {
+      if (story.controller === controller) {
+        story.controller = null;
+        box.classList.remove('typing');
+        setStoryButtons();
+      }
+    }
+  }
+
+  // ---------- Aufgabe 8: Sprachausgabe ----------
+  $('#tts-play').onclick = async () => {
+    if (story.audio) { story.audio.play().catch(() => {}); return; }
+    story.loadingAudio = true;
+    $('#story-error').textContent = '';
+    setStoryButtons();
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: story.text }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Fehler ${res.status}`);
+      }
+      if ($('#story-panel').classList.contains('hidden')) return; // inzwischen geschlossen
+      story.audioUrl = URL.createObjectURL(await res.blob());
+      const audio = new Audio(story.audioUrl);
+      story.audio = audio;
+      ['play', 'pause', 'ended', 'timeupdate'].forEach((ev) => audio.addEventListener(ev, setStoryButtons));
+      audio.addEventListener('ended', () => { audio.currentTime = 0; setStoryButtons(); });
+      story.loadingAudio = false;
+      await audio.play();
+    } catch (err) {
+      $('#story-error').textContent = err.message.includes('play')
+        ? 'Der Browser hat die Wiedergabe blockiert. Bitte noch einmal auf „Vorlesen“ tippen.'
+        : err.message;
+    } finally {
+      story.loadingAudio = false;
+      setStoryButtons();
+    }
+  };
+  $('#tts-pause').onclick = () => { if (story.audio) story.audio.pause(); };
+  $('#tts-stop').onclick = () => {
+    if (!story.audio) return;
+    story.audio.pause();
+    story.audio.currentTime = 0;
+    setStoryButtons();
+  };
 
   // ---------- Navigationsleiste & Allgemeines ----------
   $('#btn-new-poi').onclick = () => (state.picking ? stopPicking() : startPicking());
