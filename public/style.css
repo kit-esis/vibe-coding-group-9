@@ -96,7 +96,7 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 
 /* ---------- Layout & Karte ---------- */
 .layout { position: relative; height: calc(100% - var(--nav-h)); display: flex; }
-#map { flex: 1; height: 100%; background: #f2efe9; }
+#map { flex: 1; height: 100%; background: #f2efe9; position: relative; z-index: 0; } /* eigene Ebene: Zoom-Knöpfe liegen nie über Fenstern */
 .leaflet-container { font-family: inherit; }
 .leaflet-tile-pane { filter: saturate(.8) contrast(.97); } /* Karte etwas ruhiger, damit die Marker hervorstechen */
 .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 12px !important; overflow: hidden; }
