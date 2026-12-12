@@ -12,19 +12,19 @@
 </head>
 <body>
   <header class="navbar">
-    <div class="brand"><span class="logo" aria-hidden="true">✦</span><span class="brand-text"><span class="kicker">Meine Stadt</span><span class="city"><%= config.cityName %></span></span></div>
+    <div class="brand"><span class="logo" aria-hidden="true" data-icon="navigate" data-size="20"></span><span class="brand-text"><span class="kicker">Meine Stadt</span><span class="city"><%= config.cityName %></span></span></div>
 
     <form class="search" id="search-form" autocomplete="off" role="search">
       <input id="search-input" type="search" placeholder="Orte & Adressen suchen …" aria-label="Suche">
-      <button type="submit" class="icon-btn" title="Suchen">🔍</button>
+      <button type="submit" class="icon-btn" title="Suchen" data-icon="search"></button>
       <div id="search-results" class="search-results hidden"></div>
     </form>
 
     <nav class="actions">
-      <button id="btn-new-poi" class="btn primary">＋ Neuer POI</button>
-      <button id="btn-list" class="btn" title="Liste">☰<span class="lbl"> Liste</span></button>
-      <button id="btn-filter" class="btn" title="Filter">⚑<span class="lbl"> Filter</span></button>
-      <button id="btn-tours" class="btn" title="Touren">🧭<span class="lbl"> Touren</span></button>
+      <button id="btn-new-poi" class="btn primary" data-icon="plus">Neuer POI</button>
+      <button id="btn-list" class="btn" title="Liste" data-icon="list"><span class="lbl">Liste</span></button>
+      <button id="btn-filter" class="btn" title="Filter" data-icon="filter"><span class="lbl">Filter</span></button>
+      <button id="btn-tours" class="btn" title="Touren" data-icon="route"><span class="lbl">Touren</span></button>
     </nav>
   </header>
 
@@ -32,7 +32,7 @@
     <aside id="sidebar" class="sidebar hidden" aria-label="Liste aller Orte">
       <div class="panel-head">
         <h2>Meine Orte <span id="poi-count" class="muted"></span></h2>
-        <button class="icon-btn" data-close="sidebar" title="Schließen">✕</button>
+        <button class="icon-btn" data-close="sidebar" title="Schließen" data-icon="x"></button>
       </div>
       <ul id="poi-list" class="poi-list"></ul>
     </aside>
@@ -42,7 +42,7 @@
     <div id="filter-panel" class="floating-panel hidden">
       <div class="panel-head">
         <h2>Kategorien</h2>
-        <button class="icon-btn" data-close="filter-panel" title="Schließen">✕</button>
+        <button class="icon-btn" data-close="filter-panel" title="Schließen" data-icon="x"></button>
       </div>
       <div id="filter-list"></div>
       <div class="row">
@@ -54,34 +54,34 @@
     <div id="route-panel" class="floating-panel bottom hidden">
       <div class="panel-head">
         <h2 id="route-title">Route</h2>
-        <button class="icon-btn" id="route-close" title="Route ausblenden">✕</button>
+        <button class="icon-btn" id="route-close" title="Route ausblenden" data-icon="x"></button>
       </div>
       <div class="mode-switch" id="route-modes">
-        <button data-mode="foot" class="active">🚶 Zu Fuß</button>
-        <button data-mode="bike">🚲 Fahrrad</button>
-        <button data-mode="car">🚗 Auto</button>
+        <button data-mode="foot" class="active">Zu Fuß</button>
+        <button data-mode="bike">Fahrrad</button>
+        <button data-mode="car">Auto</button>
       </div>
       <div id="route-info" class="route-info"></div>
     </div>
 
     <section id="sheet" class="sheet hidden" aria-live="polite">
       <div class="grab" aria-hidden="true"></div>
-      <button class="icon-btn sheet-close" id="sheet-close" title="Schließen">✕</button>
+      <button class="icon-btn sheet-close" id="sheet-close" title="Schließen" data-icon="x"></button>
       <div id="sheet-body"></div>
     </section>
 
     <section id="story-panel" class="story hidden" aria-live="polite">
       <div class="story-head">
-        <span class="story-badge" aria-hidden="true">✨</span>
+        <span class="story-badge" aria-hidden="true" data-icon="sparkles"></span>
         <div class="story-titles"><div class="kicker">KI-Reiseführerin erzählt</div><h2 id="story-title"></h2></div>
-        <button class="icon-btn" id="story-close" title="Schließen">✕</button>
+        <button class="icon-btn" id="story-close" title="Schließen" data-icon="x"></button>
       </div>
       <div id="story-text" class="story-text"></div>
       <p id="story-error" class="error"></p>
       <div class="story-actions">
-        <button class="btn primary" id="tts-play" disabled>🔊 Vorlesen</button>
-        <button class="btn" id="tts-pause" disabled>⏸ Pause</button>
-        <button class="btn" id="tts-stop" disabled>⏹ Stopp</button>
+        <button class="btn primary" id="tts-play" disabled data-icon="speaker">Vorlesen</button>
+        <button class="btn" id="tts-pause" disabled data-icon="pause">Pause</button>
+        <button class="btn" id="tts-stop" disabled data-icon="stop">Stopp</button>
       </div>
     </section>
 
@@ -121,10 +121,10 @@
     <div class="modal-box">
       <div class="panel-head">
         <h2>Touren</h2>
-        <button class="icon-btn" data-close="tours-modal" title="Schließen">✕</button>
+        <button class="icon-btn" data-close="tours-modal" title="Schließen" data-icon="x"></button>
       </div>
       <ul id="tour-list" class="tour-list"></ul>
-      <button id="btn-new-tour" class="btn primary wide">＋ Neue Tour erstellen</button>
+      <button id="btn-new-tour" class="btn primary wide" data-icon="plus">Neue Tour erstellen</button>
     </div>
   </div>
 
@@ -133,14 +133,14 @@
     <form id="tour-form">
       <div class="panel-head">
         <h2 id="tour-form-title">Neue Tour</h2>
-        <button type="button" class="icon-btn" id="tour-cancel" title="Abbrechen">✕</button>
+        <button type="button" class="icon-btn" id="tour-cancel" title="Abbrechen" data-icon="x"></button>
       </div>
       <label>Name *<input name="name" required maxlength="120"></label>
       <label>Empfohlene Fortbewegung
         <select name="mode">
-          <option value="foot">🚶 Zu Fuß</option>
-          <option value="bike">🚲 Fahrrad</option>
-          <option value="car">🚗 Auto</option>
+          <option value="foot">Zu Fuß</option>
+          <option value="bike">Fahrrad</option>
+          <option value="car">Auto</option>
         </select>
       </label>
       <p class="muted">Orte auf der Karte anklicken, um sie hinzuzufügen.</p>
@@ -154,6 +154,7 @@
     window.APP_CONFIG = <%- JSON.stringify(config) %>;
   </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/icons.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

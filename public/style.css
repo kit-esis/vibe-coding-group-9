@@ -36,8 +36,8 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 }
 .brand { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
 .logo {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: var(--primary); color: var(--accent); font-size: 1.15rem;
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--primary); color: var(--accent);
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
@@ -69,6 +69,8 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .btn.primary:hover { background: var(--primary-dark); }
 .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 .btn.ghost-danger { color: var(--danger); }
+.btn .i { flex: none; margin-left: -.15rem; }
+.btn.primary:disabled { background: #eceae6; border-color: #eceae6; color: #8b8f96; opacity: 1; }
 .btn.active { background: #fff4d1; border-color: var(--accent); }
 .btn.small { height: 32px; padding: 0 .75rem; font-size: .82rem; }
 .btn.wide { width: 100%; margin-top: .6rem; height: 44px; }
@@ -98,7 +100,8 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .layout { position: relative; height: calc(100% - var(--nav-h)); display: flex; }
 #map { flex: 1; height: 100%; background: #f2efe9; position: relative; z-index: 0; } /* eigene Ebene: Zoom-Knöpfe liegen nie über Fenstern */
 .leaflet-container { font-family: inherit; }
-.leaflet-tile-pane { filter: saturate(.8) contrast(.97); } /* Karte etwas ruhiger, damit die Marker hervorstechen */
+/* Grundkarte ruhig und hell, damit die farbigen Marker hervorstechen */
+.leaflet-tile-pane { filter: grayscale(.65) brightness(1.05) contrast(.9); }
 .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 12px !important; overflow: hidden; }
 .leaflet-bar a { width: 38px !important; height: 38px !important; line-height: 38px !important; color: var(--ink) !important; }
 .leaflet-control-attribution { font-size: 10px; }
@@ -116,8 +119,13 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .poi-list li button:hover { background: var(--bg); }
 .poi-list .ic {
   flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
-  background: color-mix(in srgb, var(--c) 14%, white); font-size: 1.1rem;
+  background: color-mix(in srgb, var(--c) 13%, white); color: var(--c);
 }
+.fic {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--c); color: #fff; margin-right: .55rem; vertical-align: middle;
+}
+.search-results button { display: flex !important; align-items: center; }
 .poi-list .t { font-weight: 700; }
 .poi-list .s { color: var(--muted); font-size: .84rem; }
 
@@ -168,8 +176,8 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
   color: #fff;
 }
 .detail-icon {
-  flex: none; width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.95);
-  display: grid; place-items: center; font-size: 1.6rem; box-shadow: 0 4px 10px rgba(0,0,0,.18);
+  flex: none; width: 52px; height: 52px; border-radius: 16px; background: #fff; color: var(--c);
+  display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0,0,0,.18);
 }
 .detail .cat { font-size: .78rem; font-weight: 600; opacity: .9; }
 .detail h3 { margin: .1rem 0 0; font-size: 1.3rem; line-height: 1.15; font-weight: 800; text-wrap: balance; }
@@ -183,7 +191,7 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 .detail-actions .btn:not(.primary) { flex: 1; }
 
 /* ---------- KI-Geschichte (Aufgaben 7 & 8) ---------- */
-.detail-actions .story-btn { flex: 1 1 100%; background: #fff8e1; border-color: #f5d77a; }
+.detail-actions .btn.story-btn { flex: 1 1 100%; background: #fff8e1; border-color: #f5d77a; }
 .detail-actions .story-btn:hover { background: #ffefc2; }
 .story {
   position: absolute; right: 14px; bottom: 24px; width: 380px; max-height: calc(100% - 48px);
@@ -192,13 +200,13 @@ h2 { font-size: 1.05rem; margin: 0; font-weight: 700; }
 }
 .story-head {
   display: flex; align-items: center; gap: .7rem; padding: .9rem .9rem .9rem 1rem;
-  background: linear-gradient(135deg, #2b2f6b, #5b3f8f); color: #fff;
+  background: linear-gradient(135deg, #1f2430, #343a48); color: #fff;
 }
 .story-head .icon-btn { color: #fff; }
 .story-head .icon-btn:hover { background: rgba(255,255,255,.15); }
 .story-badge {
   flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  background: rgba(255,255,255,.15); font-size: 1.2rem;
+  background: rgba(255, 197, 26, .18); color: var(--accent);
 }
 .story-titles { flex: 1; }
 .story-titles .kicker { color: rgba(255,255,255,.75); }
@@ -257,12 +265,11 @@ label textarea { resize: vertical; }
 /* ---------- Marker ---------- */
 .poi-marker {
   width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
-  display: flex; align-items: center; justify-content: center; border: 3px solid #fff;
-  box-shadow: 0 3px 8px rgba(0,0,0,.3); transition: transform .15s;
+  display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; color: #fff;
+  box-shadow: 0 4px 10px rgba(17, 24, 39, .35); transition: transform .15s;
 }
-.poi-marker span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
-.poi-marker.selected { transform: rotate(-45deg) scale(1.2); border-color: var(--accent); }
-.address-marker { font-size: 30px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+.poi-marker > svg { transform: rotate(45deg); }
+.poi-marker.selected { transform: rotate(-45deg) scale(1.22); box-shadow: 0 0 0 4px rgba(255, 197, 26, .9), 0 6px 14px rgba(17, 24, 39, .4); }
 .map-picking #map { cursor: crosshair; }
 
 /* ---------- Handy ---------- */
@@ -285,6 +292,7 @@ label textarea { resize: vertical; }
   @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
   .grab { display: block; width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.7); position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 2; }
   .leaflet-bottom.leaflet-right { margin-bottom: 4px; }
+  .leaflet-control-zoom { display: none; } /* am Handy zoomt man mit zwei Fingern */
   .story {
     position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 70vh;
     border-radius: 22px 22px 0 0; animation: sheet-up .25s ease-out; padding-bottom: env(safe-area-inset-bottom);
@@ -301,3 +309,4 @@ label textarea { resize: vertical; }
   .actions .btn { padding: 0 .55rem; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+#filter-list .fic { margin-right: 0; }
